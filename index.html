@@ -38,12 +38,12 @@ canvas{display:block;width:100vw;height:100vh;background:#0b1825}
 <canvas id="game"></canvas>
 <div id="rotate">↻<br><br>Rotate your iPhone to landscape<br><small> NEXUS is designed for horizontal play</small></div>
 <div id="hud">
- <div id="brand" class="panel"><strong>NEXUS</strong><small>NEW WORLD · 0.1</small></div>
+ <div id="brand" class="panel"><strong>NEXUS</strong><small>NEW WORLD · 0.2</small></div>
  <div id="mission" class="panel"><small>FIRST CONTACT</small><b>Explore the city</b></div>
  <div id="stats" class="panel">CREDITS<br><b id="credits">0250</b></div>
  <div id="joy"><div id="knob"></div></div>
  <button id="action">SCAN</button>
- <div id="hint">Use the left control to explore · Tap SCAN near the beacon</div>
+ <div id="hint">Explore with the left control · Tap SCAN near the beacon</div>
  <div id="toast" class="panel"></div>
 </div>
 <div id="overlay">
@@ -52,7 +52,7 @@ canvas{display:block;width:100vw;height:100vh;background:#0b1825}
   <h1>NEXUS</h1>
   <div style="color:#82dff7;letter-spacing:4px;font-size:11px">NEW WORLD</div>
   <p>You arrive in the frontier city of Aster. The signal tower is offline, and nobody knows why. Explore the streets and find the first beacon.</p>
-  <p style="font-size:11px">Prototype 0.1 · Made for mobile</p>
+  <p style="font-size:11px">Prototype 0.2 · Character upgrade · Made for mobile</p>
   <button id="start">ENTER THE CITY</button>
  </div>
 </div>
@@ -110,11 +110,42 @@ function draw(){
  ctx.strokeStyle='#67eaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
  ctx.fillStyle='#a5f4ff';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#d4faff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('SIGNAL BEACON',0,-45);ctx.restore();
- // player shadow/body
- ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(px,py+13,13,7,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f1b879';ctx.beginPath();ctx.arc(px,py-12,8,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#28b6d0';rounded(px-9,py-5,18,25,6);ctx.fill();
- ctx.fillStyle='#d8faff';ctx.fillRect(px-5,py+1,10,3);
+ // upgraded original explorer character (top-down 2D prototype)
+ const moving=Math.hypot(input.x,input.y)>.08;
+ const walk=Math.sin(Date.now()/(moving?75:420));
+ const facing=moving?Math.atan2(input.y,input.x):Math.PI/2;
+ ctx.save();ctx.translate(px,py);ctx.rotate(facing);
+ // ground shadow
+ ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,5,16,10,0,0,Math.PI*2);ctx.fill();
+ // backpack
+ ctx.fillStyle='#142b38';rounded(-8,-9,16,19,5);ctx.fill();
+ ctx.fillStyle='#e6a65f';ctx.fillRect(-6,-5,12,3);
+ // legs with walk cycle
+ ctx.strokeStyle='#172b3d';ctx.lineWidth=6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-4,5);ctx.lineTo(-5+walk*3,14);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(4,5);ctx.lineTo(5-walk*3,14);ctx.stroke();
+ // boots
+ ctx.strokeStyle='#101a24';ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(-5+walk*3,14);ctx.lineTo(-8+walk*3,16);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(5-walk*3,14);ctx.lineTo(8-walk*3,16);ctx.stroke();
+ // jacket silhouette
+ ctx.fillStyle='#087f9c';rounded(-10,-10,20,20,7);ctx.fill();
+ ctx.fillStyle='#27c3d7';rounded(-7,-9,14,17,5);ctx.fill();
+ // jacket seam and utility strap
+ ctx.strokeStyle='#b9f6ff';ctx.globalAlpha=.8;ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-7,-5);ctx.lineTo(7,5);ctx.stroke();ctx.globalAlpha=1;
+ // arms
+ ctx.strokeStyle='#d9a476';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-12+walk*2,2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(8,-5);ctx.lineTo(12-walk*2,2);ctx.stroke();
+ // head, hair and face
+ ctx.fillStyle='#c98d63';ctx.beginPath();ctx.arc(0,-15,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#17212b';ctx.beginPath();ctx.arc(0,-18,7,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillRect(-6,-18,12,3);
+ // small glowing wrist device
+ ctx.fillStyle='#9af4ff';ctx.fillRect(9,-1,3,3);
+ ctx.restore();
  ctx.restore();
  // subtle vignette
  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#02091288');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
