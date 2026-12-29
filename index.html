@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<title>NEXUS: NEW WORLD — Prototype 0.1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#eaf6ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;background:#0b1825}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:rgba(5,15,27,.72);border:1px solid rgba(122,211,255,.22);box-shadow:0 8px 30px #0005;backdrop-filter:blur(8px);border-radius:14px}
+#brand{position:absolute;top: max(12px,env(safe-area-inset-top));left:14px;padding:9px 13px}
+#brand strong{letter-spacing:3px;font-size:14px;color:#83e6ff}
+#brand small{display:block;color:#9bb4c7;font-size:9px;letter-spacing:2px}
+#stats{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;padding:9px 12px;text-align:right;font-size:11px;color:#a9c7d9}
+#stats b{color:#fff;font-size:14px}
+#mission{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 14px;text-align:center;min-width:180px}
+#mission small{display:block;color:#8baabd;font-size:9px;letter-spacing:1.8px}
+#mission b{font-size:12px;color:#e7faff}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:10px;color:#a9c3d2;white-space:nowrap;text-shadow:0 2px 5px #000}
+#joy{position:absolute;left:24px;bottom:24px;width:116px;height:116px;border-radius:50%;background:#b8eaff13;border:1px solid #9ce7ff55;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:linear-gradient(145deg,#a8efff,#3d9fc4);box-shadow:0 4px 18px #43cfff66;border:2px solid #d9f8ff}
+#action{pointer-events:auto;position:absolute;right:25px;bottom:35px;width:72px;height:72px;border-radius:50%;border:1px solid #ffcf8c88;background:radial-gradient(circle at 35% 30%,#ffdca4,#d47c38);color:#271708;font-weight:900;letter-spacing:1px;box-shadow:0 5px 22px #ff9d3d55}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:10px 16px;opacity:0;transition:opacity .2s;font-size:12px;text-align:center}
+#overlay{position:fixed;inset:0;background:linear-gradient(135deg,#06101df2,#102a3deF);display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
+#card{max-width:420px;width:100%;padding:26px;text-align:center;border:1px solid #6edbff55;border-radius:22px;background:#081725eF;box-shadow:0 25px 90px #0009}
+#card .logo{font-size:12px;letter-spacing:5px;color:#7be4ff}
+#card h1{font-size:clamp(30px,7vw,46px);line-height:1;margin:12px 0 8px;letter-spacing:2px}
+#card p{font-size:13px;line-height:1.6;color:#a8c0d0}
+#start{margin-top:14px;border:0;border-radius:30px;padding:14px 28px;background:linear-gradient(90deg,#52c9e8,#8ef0dc);color:#06202a;font-weight:900;letter-spacing:1.5px;font-size:13px}
+#rotate{display:none;position:fixed;inset:0;z-index:4;background:#07111d;align-items:center;justify-content:center;text-align:center;padding:30px;color:#bdeeff}
+@media(orientation:portrait){#rotate{display:flex}#overlay{display:none}}
+@media(orientation:landscape){#rotate{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">↻<br><br>Rotate your iPhone to landscape<br><small> NEXUS is designed for horizontal play</small></div>
+<div id="hud">
+ <div id="brand" class="panel"><strong>NEXUS</strong><small>NEW WORLD · 0.1</small></div>
+ <div id="mission" class="panel"><small>FIRST CONTACT</small><b>Explore the city</b></div>
+ <div id="stats" class="panel">CREDITS<br><b id="credits">0250</b></div>
+ <div id="joy"><div id="knob"></div></div>
+ <button id="action">SCAN</button>
+ <div id="hint">Use the left control to explore · Tap SCAN near the beacon</div>
+ <div id="toast" class="panel"></div>
+</div>
+<div id="overlay">
+ <div id="card">
+  <div class="logo">A NEW WORLD AWAITS</div>
+  <h1>NEXUS</h1>
+  <div style="color:#82dff7;letter-spacing:4px;font-size:11px">NEW WORLD</div>
+  <p>You arrive in the frontier city of Aster. The signal tower is offline, and nobody knows why. Explore the streets and find the first beacon.</p>
+  <p style="font-size:11px">Prototype 0.1 · Made for mobile</p>
+  <button id="start">ENTER THE CITY</button>
+ </div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,started=false,px=0,py=0,camX=0,camY=0,credits=250,scanned=false;
+const joy=document.getElementById('joy'),knob=document.getElementById('knob'),action=document.getElementById('action');
+let input={x:0,y:0},joyId=null;
+const world={w:2200,h:1600};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const buildings=[];
+for(let y=100;y<world.h-100;y+=220)for(let x=100;x<world.w-100;x+=260){
+ if((x>850&&x<1350)||(y>650&&y<950))continue;
+ buildings.push({x:x+Math.random()*35,y:y+Math.random()*30,w:105+Math.random()*65,h:95+Math.random()*65,c:['#20394a','#263d50','#1c3344','#294253'][Math.floor(Math.random()*4)]});
+}
+const trees=[];
+for(let i=0;i<110;i++)trees.push({x:Math.random()*world.w,y:Math.random()*world.h});
+const beacon={x:1100,y:800};
+px=950;py=800;
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#102c32';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2-camX,H/2-camY);
+ // ground grid
+ ctx.strokeStyle='#24454a';ctx.lineWidth=1;
+ for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}
+ for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
+ // main avenues
+ ctx.fillStyle='#263744';ctx.fillRect(0,710,world.w,180);ctx.fillRect(1010,0,180,world.h);
+ ctx.fillStyle='#d2b77b';ctx.globalAlpha=.45;
+ for(let x=0;x<world.w;x+=70){ctx.fillRect(x,797,35,3)}
+ for(let y=0;y<world.h;y+=70){ctx.fillRect(1098,y,3,35)}
+ ctx.globalAlpha=1;
+ // side streets
+ ctx.fillStyle='#1c303d';
+ for(let x=260;x<world.w;x+=520)ctx.fillRect(x,0,54,world.h);
+ for(let y=260;y<world.h;y+=440)ctx.fillRect(0,y,world.w,48);
+ // park
+ ctx.fillStyle='#183d37';rounded(1370,1030,520,350,28);ctx.fill();
+ for(const t of trees){if(t.x>1370&&t.x<1890&&t.y>1030&&t.y<1380){ctx.fillStyle='#28614b';ctx.beginPath();ctx.arc(t.x,t.y,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#39785a';ctx.beginPath();ctx.arc(t.x-3,t.y-4,8,0,Math.PI*2);ctx.fill()}}
+ // buildings
+ for(const b of buildings){
+  ctx.fillStyle='#0a1820';rounded(b.x+8,b.y+10,b.w,b.h,8);ctx.fill();
+  ctx.fillStyle=b.c;rounded(b.x,b.y,b.w,b.h,8);ctx.fill();
+  ctx.fillStyle='#35576a';ctx.fillRect(b.x+9,b.y+9,b.w-18,5);
+  ctx.fillStyle='#74cce0';ctx.globalAlpha=.45;
+  for(let wx=b.x+14;wx<b.x+b.w-10;wx+=23)for(let wy=b.y+23;wy<b.y+b.h-10;wy+=25)ctx.fillRect(wx,wy,8,10);
+  ctx.globalAlpha=1;
+ }
+ // beacon
+ ctx.save();ctx.translate(beacon.x,beacon.y);
+ ctx.fillStyle='#45dfff22';ctx.beginPath();ctx.arc(0,0,58+Math.sin(Date.now()/250)*5,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#67eaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,27,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle='#a5f4ff';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d4faff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('SIGNAL BEACON',0,-45);ctx.restore();
+ // player shadow/body
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(px,py+13,13,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f1b879';ctx.beginPath();ctx.arc(px,py-12,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#28b6d0';rounded(px-9,py-5,18,25,6);ctx.fill();
+ ctx.fillStyle='#d8faff';ctx.fillRect(px-5,py+1,10,3);
+ ctx.restore();
+ // subtle vignette
+ const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#02091288');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function loop(){
+ if(started){
+  const len=Math.hypot(input.x,input.y)||1,speed=3.15;
+  px=Math.max(25,Math.min(world.w-25,px+input.x/len*speed));
+  py=Math.max(25,Math.min(world.h-25,py+input.y/len*speed));
+  camX+=(px-camX)*.09;camY+=(py-camY)*.09;
+ }
+ draw();requestAnimationFrame(loop);
+}
+loop();
+function setJoy(e){
+ const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),max=38;
+ if(m>max){dx=dx/m*max;dy=dy/m*max}
+ input={x:dx/max,y:dy/max};knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);setJoy(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)setJoy(e)});
+function release(e){if(e.pointerId===joyId){joyId=null;input={x:0,y:0};knob.style.transform='translate(0,0)'}}
+joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity=0,2200)}
+action.addEventListener('click',()=>{
+ if(!started)return;
+ const d=Math.hypot(px-beacon.x,py-beacon.y);
+ if(d<105&&!scanned){scanned=true;credits+=100;document.getElementById('credits').textContent=String(credits).padStart(4,'0');document.querySelector('#mission b').textContent='Beacon activated';toast('SIGNAL RESTORED · +100 CREDITS')}
+ else if(scanned)toast('Beacon data saved. More missions coming soon.');
+ else toast('No signal nearby. Find the glowing beacon.');
+});
+document.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('overlay').style.display='none';toast('Welcome to Aster. Find the glowing beacon.')});
+</script>
+</body>
+</html>
