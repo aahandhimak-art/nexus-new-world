@@ -31,9 +31,9 @@ canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="start"><div class="card"><h1>NEXUS <span>:</span> NEW WORLD</h1><p>ASTER REBORN · 3D PLAYABLE BUILD 1.1<br><br>The Lost Signal has gone quiet. Explore the first district, meet your contact and reactivate the beacon.</p><button id="play">ENTER ASTER</button><p style="font-size:10px">Mobile landscape recommended · Prototype 1.1</p></div></div>
+<div id="start"><div class="card"><h1>NEXUS <span>:</span> NEW WORLD</h1><p>ASTER REBORN · 3D PLAYABLE REALISTIC REBUILD 1.2<br><br>The Lost Signal has gone quiet. Explore the first district, meet your contact and reactivate the beacon.</p><button id="play">ENTER ASTER</button><p style="font-size:10px">Mobile landscape recommended · Realistic Rebuild 1.2</p></div></div>
 <div id="hud">
- <div id="brand" class="panel">NEXUS <span style="color:#66e7ff">/</span> ASTER<small>NEW WORLD · BUILD 1.1</small></div>
+ <div id="brand" class="panel">NEXUS <span style="color:#66e7ff">/</span> ASTER<small>NEW WORLD · REALISTIC REBUILD 1.2</small></div>
  <div id="mission" class="panel"><b>THE LOST SIGNAL</b><div id="objective">New Arrival — Find the signal beacon</div></div>
  <div id="credits" class="panel">CREDITS <strong id="cash">0250</strong></div>
  <div id="toast"></div><div id="hint">Explore Aster · Move with the left control · SCAN near the beacon</div>
@@ -41,11 +41,15 @@ canvas{display:block;width:100%;height:100%}
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,48,175);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xc9edff,0x34414a,2.0));const sun=new THREE.DirectionalLight(0xffe6c4,2.0);sun.position.set(-35,60,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const gltfLoader=new GLTFLoader();
+function loadGLB(url,onLoad,onError){gltfLoader.load(url,g=>onLoad(g),undefined,e=>{console.warn('NEXUS asset unavailable:',url,e);if(onError)onError(e)})}
+
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,220),mat(0x56645f));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 const pavementMat=mat(0x899397),curbMat=mat(0xb2b9b5),markMat=mat(0xd5d8d2);
 for(let z of [-10,10,-52,-38]){const walk=new THREE.Mesh(new THREE.BoxGeometry(240,.18,2.5),pavementMat);walk.position.set(0,.08,z);walk.receiveShadow=true;scene.add(walk)}
@@ -67,6 +71,20 @@ for(let x=-105;x<=105;x+=18){for(let z=-90;z<=90;z+=18){if(Math.abs(z)<13||Math.
 }}
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.4,8),mat(0x594331));trunk.position.set(x,1.2,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,2),mat(0x315d50));crown.position.set(x,3.2,z);crown.castShadow=true;scene.add(crown)}
 for(let i=0;i<45;i++)tree(-95+Math.random()*190,-95+Math.random()*190);
+
+// Real textured architecture asset. The procedural district remains as a fallback
+// so the game still opens if the external asset host is unavailable.
+const realisticBuildingURL='https://mint.gg/free-3d-models/download/realistic-city-building.glb';
+const buildingPlacements=[[-34,-28,8],[-52,-30,8],[2,-62,8],[78,-30,8],[-78,28,8],[88,35,8]];
+let loadedBuildings=0;
+for(const [bx,bz,scale] of buildingPlacements){
+ loadGLB(realisticBuildingURL,g=>{
+  const model=g.scene;model.scale.setScalar(scale);model.position.set(bx,0,bz);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.55,o.material.roughness??.8)}}});
+  scene.add(model);loadedBuildings++;
+  toast('ASTER ASSET LOADED · REAL CITY ARCHITECTURE');
+ },()=>{});
+}
 // Landmark: beacon tower
 const tower=box(28,9,-24,3,18,3,mat(0x344e5a));tower.castShadow=true;box(28,18.3,-24,5,1,5,mat(0x263c49));const glow=new THREE.PointLight(0x35eaff,22,34);glow.position.set(28,20,-24);scene.add(glow);
 const orb=new THREE.Mesh(new THREE.SphereGeometry(.8,16,12),new THREE.MeshBasicMaterial({color:0x6bf4ff}));orb.position.set(28,20,-24);scene.add(orb);
@@ -75,10 +93,22 @@ const lobby=box(-22,5,-22,13,10,12,mat(0x536b75));const door=box(-22,1.5,-15.85,
 function makePerson(x,z,shirt){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),mat(shirt));body.position.y=1.35;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xb98260));head.position.y=2.25;g.add(head);const legs=mat(0x202d38);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.7,3,6),legs);leg.position.set(s*.22,.48,0);g.add(leg)}g.position.set(x,0,z);scene.add(g);return g}
 const npc=makePerson(-17,-10,0x3f9caa);
 // Player
-const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,9),mat(0x243e55));body.position.y=1.35;player.add(body);const jacket=new THREE.Mesh(new THREE.BoxGeometry(1.05,.75,.58),mat(0x9c4b36));jacket.position.set(0,1.45,0);player.add(jacket);
-const collar=new THREE.Mesh(new THREE.BoxGeometry(.56,.22,.61),mat(0x26333b));collar.position.set(0,1.86,0);player.add(collar);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.28),mat(0x182b37));pack.position.set(0,1.48,.39);player.add(pack);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xb98260));head.position.y=2.28;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x171b20));hair.position.y=2.42;player.add(hair);
-const limbMat=mat(0x202b36);const legs=[];for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.72,4,7),limbMat);leg.position.set(s*.23,.48,0);player.add(leg);legs.push(leg)}
+const player=new THREE.Group();scene.add(player);
+const playerVisual=new THREE.Group();player.add(playerVisual);
+const fallbackBody=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,9),mat(0x243e55));fallbackBody.position.y=1.35;playerVisual.add(fallbackBody);
+const fallbackJacket=new THREE.Mesh(new THREE.BoxGeometry(1.05,.75,.58),mat(0x9c4b36));fallbackJacket.position.set(0,1.45,0);playerVisual.add(fallbackJacket);
+const fallbackHead=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xb98260));fallbackHead.position.y=2.28;playerVisual.add(fallbackHead);
+let characterMixer=null,characterActions=[],characterReady=false;
+const characterURL='https://www.innerscene.com/api/library/run-sam-3d-person-animated-fa008c06/download';
+loadGLB(characterURL,g=>{
+ playerVisual.clear();
+ const model=g.scene;model.scale.setScalar(1);model.position.set(0,0,0);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ playerVisual.add(model);characterReady=true;
+ if(g.animations&&g.animations.length){characterMixer=new THREE.AnimationMixer(model);g.animations.forEach(clip=>{const a=characterMixer.clipAction(clip);a.play();characterActions.push(a)})}
+ toast('REALISTIC CHARACTER MODEL LOADED');
+},()=>toast('Character model could not load — using built-in fallback.'));
+const legs=[];
 player.position.set(-2,0,5);
 let move={x:0,y:0},running=false,vy=0,onGround=true,completed=false,nearNpc=false,nearBeacon=false;
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
@@ -90,9 +120,10 @@ function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.
 document.querySelector('#scan').onclick=()=>{if(nearBeacon&&!completed){completed=true;document.querySelector('#objective').textContent='New Arrival — Signal restored';document.querySelector('#cash').textContent='0350';toast('SIGNAL RESTORED · +100 CREDITS')}else if(nearNpc){toast('CONTACT: “The tower went dark last night. Can you bring it back?”')}else toast('Move closer to the signal tower to scan.')};
 const clock=new THREE.Clock();let elapsed=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
- const forward=new THREE.Vector3(move.x,0,move.y);if(forward.lengthSq()>0){forward.normalize();const speed=(running?9:5)*dt;player.position.addScaledVector(forward,speed);player.rotation.y=Math.atan2(forward.x,forward.z);legs[0].rotation.x=Math.sin(elapsed*11)*(running?.8:.45);legs[1].rotation.x=-legs[0].rotation.x}else{legs.forEach(l=>l.rotation.x*=.8)}
+ const forward=new THREE.Vector3(move.x,0,move.y);if(forward.lengthSq()>0){forward.normalize();const speed=(running?9:5)*dt;player.position.addScaledVector(forward,speed);player.rotation.y=Math.atan2(forward.x,forward.z);}else{}
  vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-112,112);player.position.z=THREE.MathUtils.clamp(player.position.z,-102,102);
+ if(characterMixer)characterMixer.update(dt);
  const target=new THREE.Vector3(player.position.x,player.position.y+2.2,player.position.z);const camOffset=new THREE.Vector3(0,7,-11).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const desired=target.clone().add(camOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  nearBeacon=player.position.distanceTo(new THREE.Vector3(28,0,-24))<9;nearNpc=player.position.distanceTo(new THREE.Vector3(-17,0,-10))<5;
  document.querySelector('#hint').textContent=nearBeacon?'BEACON IN RANGE · Tap SCAN':nearNpc?'CONTACT NEARBY · Tap SCAN to talk':'Explore Aster · Left control to move · RUN and JUMP on the right';
