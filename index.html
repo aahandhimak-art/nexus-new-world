@@ -2,162 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07111d">
-<title>NEXUS: NEW WORLD — City Expansion 0.3</title>
+<title>NEXUS: NEW WORLD — Aster Reborn</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#eaf6ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-canvas{display:block;width:100vw;height:100vh;background:#0b1825}
+:root{--cyan:#66e7ff;--glass:rgba(5,17,29,.78);--line:rgba(117,224,255,.28)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#eafaff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:rgba(5,15,27,.76);border:1px solid rgba(122,211,255,.25);box-shadow:0 8px 30px #0005;backdrop-filter:blur(8px);border-radius:14px}
-#brand{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;padding:9px 13px}
-#brand strong{letter-spacing:3px;font-size:14px;color:#83e6ff}
-#brand small{display:block;color:#9bb4c7;font-size:9px;letter-spacing:2px}
-#stats{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;padding:9px 12px;text-align:right;font-size:11px;color:#a9c7d9}
-#stats b{color:#fff;font-size:14px}
-#mission{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 14px;text-align:center;min-width:180px}
-#mission small{display:block;color:#8baabd;font-size:9px;letter-spacing:1.8px}
-#mission b{font-size:12px;color:#e7faff}
-#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:10px;color:#a9c3d2;white-space:nowrap;text-shadow:0 2px 5px #000}
-#joy{position:absolute;left:24px;bottom:24px;width:116px;height:116px;border-radius:50%;background:#b8eaff13;border:1px solid #9ce7ff55;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:linear-gradient(145deg,#a8efff,#3d9fc4);box-shadow:0 4px 18px #43cfff66;border:2px solid #d9f8ff}
-#action{pointer-events:auto;position:absolute;right:25px;bottom:35px;width:72px;height:72px;border-radius:50%;border:1px solid #ffcf8c88;background:radial-gradient(circle at 35% 30%,#ffdca4,#d47c38);color:#271708;font-weight:900;letter-spacing:1px;box-shadow:0 5px 22px #ff9d3d55}
-#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:10px 16px;opacity:0;transition:opacity .2s;font-size:12px;text-align:center}
-#overlay{position:fixed;inset:0;background:linear-gradient(135deg,#06101df2,#102a3def);display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
-#card{max-width:420px;width:100%;padding:26px;text-align:center;border:1px solid #6edbff55;border-radius:22px;background:#081725ef;box-shadow:0 25px 90px #0009}
-#card .logo{font-size:12px;letter-spacing:5px;color:#7be4ff}
-#card h1{font-size:clamp(30px,7vw,46px);line-height:1;margin:12px 0 8px;letter-spacing:2px}
-#card p{font-size:13px;line-height:1.6;color:#a8c0d0}
-#start{margin-top:14px;border:0;border-radius:30px;padding:14px 28px;background:linear-gradient(90deg,#52c9e8,#8ef0dc);color:#06202a;font-weight:900;letter-spacing:1.5px;font-size:13px}
-#rotate{display:none;position:fixed;inset:0;z-index:4;background:#07111d;align-items:center;justify-content:center;text-align:center;padding:30px;color:#bdeeff}
-@media(orientation:portrait){#rotate{display:flex}#overlay{display:none}}
-@media(orientation:landscape){#rotate{display:none}}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:10px 13px;backdrop-filter:blur(9px);box-shadow:0 8px 28px #0005}
+#brand{position:absolute;top: max(12px,env(safe-area-inset-top));left:12px;font-weight:900;letter-spacing:2px;font-size:13px}#brand small{display:block;color:#8ab7c9;font-weight:600;letter-spacing:1px;font-size:9px;margin-top:2px}
+#mission{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:180px;text-align:center}#mission b{color:var(--cyan);font-size:11px;letter-spacing:1.5px}#mission div{font-size:12px;margin-top:3px}
+#credits{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));font-size:12px;color:#bfefff}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:11px;color:#b6d9e8;white-space:nowrap;text-align:center}
+#controls{position:absolute;inset:0;pointer-events:none}
+#stick{position:absolute;left:25px;bottom:35px;width:124px;height:124px;border:1px solid #8edfff66;border-radius:50%;background:#08203388;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:52px;height:52px;border-radius:50%;left:35px;top:35px;background:#70e5ff55;border:1px solid #a9f1ff;box-shadow:0 0 18px #40cfff55}
+.actions{position:absolute;right:22px;bottom:32px;display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+.action{width:60px;height:60px;border-radius:50%;border:1px solid #8deaff88;background:#09263bc9;color:white;font-weight:800;font-size:11px;touch-action:none}
+.action.primary{width:72px;height:72px;background:#0b5266d9;border-color:#8df3ff}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#16394aee,#030a13f5);z-index:5;padding:24px}
+#start .card{max-width:440px;width:100%;text-align:center;padding:26px;border:1px solid #69dfff55;border-radius:20px;background:#071725eF;box-shadow:0 20px 80px #0009}
+#start h1{font-size:clamp(25px,7vw,42px);letter-spacing:3px;margin:0;color:#dffaff}
+#start h1 span{color:var(--cyan)}#start p{color:#a8c9d8;line-height:1.5;font-size:13px}
+#start button{margin-top:12px;padding:14px 28px;border:0;border-radius:30px;background:#5ddcf5;color:#03202b;font-weight:900;letter-spacing:1px;font-size:13px}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#041724eF;border:1px solid #65e5ff66;border-radius:12px;padding:10px 16px;font-size:12px;opacity:0;transition:opacity .25s;text-align:center}
+@media(orientation:portrait){#start:after{content:"For the best experience, rotate your iPhone to landscape.";position:absolute;bottom:22px;color:#8db8c9;font-size:11px}#mission{top:70px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="rotate">↻<br><br>Rotate your iPhone to landscape<br><small>NEXUS is designed for horizontal play</small></div>
+<div id="start"><div class="card"><h1>NEXUS <span>:</span> NEW WORLD</h1><p>ASTER REBORN · FIRST PLAYABLE BUILD<br><br>The Lost Signal has gone quiet. Explore the first district, meet your contact and reactivate the beacon.</p><button id="play">ENTER ASTER</button><p style="font-size:10px">Mobile landscape recommended · Prototype 1.0</p></div></div>
 <div id="hud">
- <div id="brand" class="panel"><strong>NEXUS</strong><small>NEW WORLD · CITY 0.3</small></div>
- <div id="mission" class="panel"><small>FIRST CONTACT</small><b id="missionText">Explore the city</b></div>
- <div id="stats" class="panel">CREDITS<br><b id="credits">0250</b></div>
- <div id="joy"><div id="knob"></div></div>
- <button id="action">SCAN</button>
- <div id="hint">Explore with the left control · Tap SCAN near the beacon</div>
- <div id="toast" class="panel"></div>
+ <div id="brand" class="panel">NEXUS <span style="color:#66e7ff">/</span> ASTER<small>NEW WORLD · BUILD 1.0</small></div>
+ <div id="mission" class="panel"><b>THE LOST SIGNAL</b><div id="objective">New Arrival — Find the signal beacon</div></div>
+ <div id="credits" class="panel">CREDITS <strong id="cash">0250</strong></div>
+ <div id="toast"></div><div id="hint">Explore Aster · Move with the left control · SCAN near the beacon</div>
+ <div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="action" id="jump">JUMP</button><button class="action" id="run">RUN</button><button class="action primary" id="scan">SCAN</button></div></div>
 </div>
-<div id="overlay"><div id="card">
- <div class="logo">A NEW WORLD AWAITS</div><h1>NEXUS</h1>
- <div style="color:#82dff7;letter-spacing:4px;font-size:11px">NEW WORLD</div>
- <p>Aster has grown. Explore six districts, discover the park and market, and find the signal beacon hidden in the heart of the city.</p>
- <p style="font-size:11px">City Expansion 0.3 · Larger world · Made for mobile</p>
- <button id="start">ENTER THE CITY</button>
-</div></div>
-<script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W=0,H=0,dpr=1,started=false,px=1450,py=1220,camX=1450,camY=1220,credits=250,scanned=false;
-const joy=document.getElementById('joy'),knob=document.getElementById('knob'),action=document.getElementById('action');
-let input={x:0,y:0},joyId=null;
-const world={w:3600,h:2600};
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-const buildings=[],trees=[];
-let seed=93821;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-const zones=[
- {name:'OLD TOWN',x:150,y:150,w:950,h:650,color:'#20394a'},
- {name:'NEXUS CENTRAL',x:1320,y:180,w:1050,h:610,color:'#294253'},
- {name:'NIGHT MARKET',x:2550,y:180,w:850,h:650,color:'#49364a'},
- {name:'ASTER STATION',x:150,y:1780,w:1050,h:600,color:'#35434b'},
- {name:'INDUSTRIAL DOCKS',x:2500,y:1780,w:950,h:650,color:'#41404a'}
-];
-function inPark(x,y){return x>1320&&x<2250&&y>1320&&y<2250}
-function inLake(x,y){return x>1660&&x<2020&&y>1600&&y<1880}
-for(let y=100;y<world.h-100;y+=175)for(let x=100;x<world.w-100;x+=195){
- if((x>1050&&x<1320)||(y>1080&&y<1320)||inPark(x,y)||inLake(x,y))continue;
- let zone=zones.find(z=>x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h);
- let w=82+rand()*65,h=72+rand()*65;
- buildings.push({x:x+rand()*28,y:y+rand()*24,w,h,c:zone?zone.color:['#20394a','#263d50','#1c3344','#294253'][Math.floor(rand()*4)]});
-}
-for(let i=0;i<340;i++)trees.push({x:rand()*world.w,y:rand()*world.h});
-const beacon={x:1800,y:1250};
-function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
-function label(s,x,y,color='#a9eaff'){ctx.fillStyle=color;ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText(s,x,y)}
-function draw(){
- ctx.clearRect(0,0,W,H);ctx.fillStyle='#102c32';ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(W/2-camX,H/2-camY);
- // district ground panels
- for(const z of zones){ctx.fillStyle='#152d38';rounded(z.x,z.y,z.w,z.h,28);ctx.fill();ctx.strokeStyle='#456474';ctx.globalAlpha=.25;ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=1;label(z.name,z.x+z.w/2,z.y+35)}
- // road network
- ctx.fillStyle='#263744';
- ctx.fillRect(0,1120,world.w,170);ctx.fillRect(0,1660,world.w,120);
- ctx.fillRect(1150,0,170,world.h);ctx.fillRect(2380,0,150,world.h);
- ctx.fillRect(0,850,world.w,75);ctx.fillRect(0,2380,world.w,70);
- ctx.fillStyle='#d2b77b';ctx.globalAlpha=.42;
- for(let x=0;x<world.w;x+=70){ctx.fillRect(x,1202,35,3);ctx.fillRect(x,1690,35,3);ctx.fillRect(x,880,35,3);ctx.fillRect(x,2413,35,3)}
- for(let y=0;y<world.h;y+=70){ctx.fillRect(1232,y,3,35);ctx.fillRect(2452,y,3,35)}
- ctx.globalAlpha=1;
- // side streets
- ctx.fillStyle='#1c303d';
- for(let x=350;x<world.w;x+=520)ctx.fillRect(x,0,38,world.h);
- for(let y=350;y<world.h;y+=510)ctx.fillRect(0,y,world.w,35);
- // park and lake
- ctx.fillStyle='#183d37';rounded(1320,1320,930,930,45);ctx.fill();
- ctx.fillStyle='#28614b';
- for(const t of trees){if(t.x>1320&&t.x<2250&&t.y>1320&&t.y<2250&&!inLake(t.x,t.y)){ctx.beginPath();ctx.arc(t.x,t.y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#39785a';ctx.beginPath();ctx.arc(t.x-4,t.y-5,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#28614b'}}
- ctx.fillStyle='#236a83';rounded(1660,1600,360,280,55);ctx.fill();
- ctx.strokeStyle='#68cde5';ctx.lineWidth=4;rounded(1660,1600,360,280,55);ctx.stroke();
- ctx.fillStyle='#8edff0';ctx.globalAlpha=.3;ctx.fillRect(1700,1660,280,4);ctx.globalAlpha=1;
- label('AURORA PARK',1785,1375,'#b9f4d2');label('LAKE',1840,1745,'#d5f7ff');
- // station platform and terminal
- ctx.fillStyle='#52616a';rounded(240,1920,760,210,18);ctx.fill();
- ctx.fillStyle='#87d9ee';ctx.fillRect(280,1960,680,10);ctx.fillRect(280,2070,680,8);
- for(let i=0;i<6;i++){ctx.fillStyle='#1b3545';ctx.fillRect(300+i*105,1990,70,55)}
- label('ASTER TRANSIT',620,1895);
- // docks / cargo containers
- for(let i=0;i<10;i++){let x=2600+(i%5)*145,y=1900+Math.floor(i/5)*170;ctx.fillStyle=i%2?'#8b5948':'#496f82';rounded(x,y,120,95,7);ctx.fill();ctx.strokeStyle='#c4d7df66';for(let k=1;k<6;k++){ctx.beginPath();ctx.moveTo(x+k*20,y+8);ctx.lineTo(x+k*20,y+87);ctx.stroke()}}
- label('FREIGHT YARD',3050,1855,'#ffd3a6');
- // market stalls
- for(let i=0;i<8;i++){let x=2670+(i%4)*155,y=350+Math.floor(i/4)*180;ctx.fillStyle=['#a65e48','#987345','#477e83','#86557c'][i%4];rounded(x,y,110,85,9);ctx.fill();ctx.fillStyle='#f4d6a0';ctx.fillRect(x+8,y+12,94,8)}
- label('NIGHT MARKET',2975,300,'#ffd1a6');
- // buildings
- for(const b of buildings){
-  ctx.fillStyle='#091720';rounded(b.x+7,b.y+9,b.w,b.h,8);ctx.fill();
-  ctx.fillStyle=b.c;rounded(b.x,b.y,b.w,b.h,8);ctx.fill();
-  ctx.fillStyle='#456477';ctx.fillRect(b.x+8,b.y+8,b.w-16,5);
-  ctx.fillStyle='#74cce0';ctx.globalAlpha=.48;
-  for(let wx=b.x+13;wx<b.x+b.w-9;wx+=22)for(let wy=b.y+22;wy<b.y+b.h-9;wy+=24)ctx.fillRect(wx,wy,8,10);
-  ctx.globalAlpha=1;
- }
- // beacon
- ctx.save();ctx.translate(beacon.x,beacon.y);
- ctx.fillStyle='#45dfff22';ctx.beginPath();ctx.arc(0,0,62+Math.sin(Date.now()/250)*6,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#67eaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.stroke();
- ctx.fillStyle='#a5f4ff';ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#d4faff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('SIGNAL BEACON',0,-48);ctx.restore();
- // player
- const moving=Math.hypot(input.x,input.y)>.08,walk=Math.sin(Date.now()/(moving?75:420)),facing=moving?Math.atan2(input.y,input.x):Math.PI/2;
- ctx.save();ctx.translate(px,py);ctx.rotate(facing);
- ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,5,16,10,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#142b38';rounded(-8,-9,16,19,5);ctx.fill();ctx.fillStyle='#e6a65f';ctx.fillRect(-6,-5,12,3);
- ctx.strokeStyle='#172b3d';ctx.lineWidth=6;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-4,5);ctx.lineTo(-5+walk*3,14);ctx.stroke();ctx.beginPath();ctx.moveTo(4,5);ctx.lineTo(5-walk*3,14);ctx.stroke();
- ctx.strokeStyle='#101a24';ctx.beginPath();ctx.moveTo(-5+walk*3,14);ctx.lineTo(-8+walk*3,16);ctx.stroke();ctx.beginPath();ctx.moveTo(5-walk*3,14);ctx.lineTo(8-walk*3,16);ctx.stroke();
- ctx.fillStyle='#087f9c';rounded(-10,-10,20,20,7);ctx.fill();ctx.fillStyle='#27c3d7';rounded(-7,-9,14,17,5);ctx.fill();
- ctx.strokeStyle='#b9f6ff';ctx.globalAlpha=.8;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-7,-5);ctx.lineTo(7,5);ctx.stroke();ctx.globalAlpha=1;
- ctx.strokeStyle='#d9a476';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-12+walk*2,2);ctx.stroke();ctx.beginPath();ctx.moveTo(8,-5);ctx.lineTo(12-walk*2,2);ctx.stroke();
- ctx.fillStyle='#c98d63';ctx.beginPath();ctx.arc(0,-15,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17212b';ctx.beginPath();ctx.arc(0,-18,7,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-6,-18,12,3);ctx.fillStyle='#9af4ff';ctx.fillRect(9,-1,3,3);
- ctx.restore();ctx.restore();
- const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#02091288');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-}
-function loop(){if(started){const len=Math.hypot(input.x,input.y)||1,speed=3.25;px=Math.max(25,Math.min(world.w-25,px+input.x/len*speed));py=Math.max(25,Math.min(world.h-25,py+input.y/len*speed));camX+=(px-camX)*.09;camY+=(py-camY)*.09}draw();requestAnimationFrame(loop)}
-loop();
-function setJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),max=38;if(m>max){dx=dx/m*max;dy=dy/m*max}input={x:dx/max,y:dy/max};knob.style.transform=`translate(${dx}px,${dy}px)`}
-joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);setJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)setJoy(e)});
-function release(e){if(e.pointerId===joyId){joyId=null;input={x:0,y:0};knob.style.transform='translate(0,0)'}}
-joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
-function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity=0,2200)}
-action.addEventListener('click',()=>{if(!started)return;const d=Math.hypot(px-beacon.x,py-beacon.y);if(d<110&&!scanned){scanned=true;credits+=100;document.getElementById('credits').textContent=String(credits).padStart(4,'0');document.getElementById('missionText').textContent='Beacon activated';toast('SIGNAL RESTORED · +100 CREDITS')}else if(scanned)toast('Beacon data saved. More missions coming soon.');else toast('No signal nearby. Find the glowing beacon.')});
-document.getElementById('start').addEventListener('click',()=>{started=true;document.getElementById('overlay').style.display='none';toast('Welcome to Aster. Explore the expanded city!')});
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8c9);scene.fog=new THREE.Fog(0x91b8c9,48,175);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9edff,0x34414a,2.0));const sun=new THREE.DirectionalLight(0xffe6c4,2.0);sun.position.set(-35,60,25);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,220),mat(0x46545a));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+const roadMat=mat(0x202b32),sideMat=mat(0x65747a),lineMat=mat(0xb6c9c9);
+function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
+box(0,.01,0,240,.08,18,roadMat);box(0,.02,-45,240,.08,14,roadMat);box(-55,.02,0,14,.08,180,roadMat);box(55,.02,0,14,.08,180,roadMat);
+for(let x=-110;x<=110;x+=12){box(x,.07,0,4,.015,.16,lineMat);box(x,.07,-45,4,.015,.16,lineMat)}
+// District blocks and city buildings
+const colors=[0x526b78,0x6d747a,0x3d5966,0x85796b,0x425b68,0x697e83];
+for(let x=-105;x<=105;x+=18){for(let z=-90;z<=90;z+=18){if(Math.abs(z)<13||Math.abs(z+45)<10||Math.abs(x)<13||Math.abs(x-55)<10)continue;
+ const h=8+Math.random()*25,w=9+Math.random()*4,d=9+Math.random()*4;const b=box(x,h/2,z,w,h,d,mat(colors[Math.floor(Math.random()*colors.length)]));
+ const roof=box(x,h+.12,z,w*.8,.22,d*.8,mat(0x263c48));
+ for(let yy=3;yy<h-2;yy+=4){const win=mat(0x9bd7df);for(let xx=-w*.32;xx<=w*.32;xx+=w*.32){box(x+xx,yy,z+d/2+.015,.7,1.2,.05,win)}}
+}}
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2,6),mat(0x594331));trunk.position.set(x,1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,1),mat(0x315d50));crown.position.set(x,3,z);scene.add(crown)}
+for(let i=0;i<45;i++)tree(-95+Math.random()*190,-95+Math.random()*190);
+// Landmark: beacon tower
+const tower=box(28,9,-24,3,18,3,mat(0x344e5a));box(28,18.3,-24,5,1,5,mat(0x263c49));const glow=new THREE.PointLight(0x35eaff,22,34);glow.position.set(28,20,-24);scene.add(glow);
+const orb=new THREE.Mesh(new THREE.SphereGeometry(.8,16,12),new THREE.MeshBasicMaterial({color:0x6bf4ff}));orb.position.set(28,20,-24);scene.add(orb);
+// Building lobby / contact
+const lobby=box(-22,5,-22,13,10,12,mat(0x536b75));const door=box(-22,1.5,-15.85,3,3,.12,mat(0x122c3a));box(-22,3.2,-15.7,4,.2,.2,mat(0x62eaff));
+function makePerson(x,z,shirt){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),mat(shirt));body.position.y=1.35;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xb98260));head.position.y=2.25;g.add(head);const legs=mat(0x202d38);for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.7,3,6),legs);leg.position.set(s*.22,.48,0);g.add(leg)}g.position.set(x,0,z);scene.add(g);return g}
+const npc=makePerson(-17,-10,0x3f9caa);
+// Player
+const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,5,9),mat(0x243e55));body.position.y=1.35;player.add(body);const jacket=new THREE.Mesh(new THREE.BoxGeometry(1.05,.75,.58),mat(0x9c4b36));jacket.position.set(0,1.45,0);player.add(jacket);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xb98260));head.position.y=2.28;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.55),mat(0x171b20));hair.position.y=2.42;player.add(hair);
+const limbMat=mat(0x202b36);const legs=[];for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.72,4,7),limbMat);leg.position.set(s*.23,.48,0);player.add(leg);legs.push(leg)}
+player.position.set(-2,0,5);
+let move={x:0,y:0},running=false,vy=0,onGround=true,completed=false,nearNpc=false,nearBeacon=false;
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
+function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=dy/max}
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});function release(){stickId=null;move={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+document.querySelector('#run').onpointerdown=()=>running=true;document.querySelector('#run').onpointerup=()=>running=false;document.querySelector('#run').onpointerleave=()=>running=false;
+document.querySelector('#jump').onclick=()=>{if(onGround){vy=7;onGround=false}};
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2600)}
+document.querySelector('#scan').onclick=()=>{if(nearBeacon&&!completed){completed=true;document.querySelector('#objective').textContent='New Arrival — Signal restored';document.querySelector('#cash').textContent='0350';toast('SIGNAL RESTORED · +100 CREDITS')}else if(nearNpc){toast('CONTACT: “The tower went dark last night. Can you bring it back?”')}else toast('Move closer to the signal tower to scan.')};
+const clock=new THREE.Clock();let elapsed=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+ const forward=new THREE.Vector3(-move.y,0,-move.x);if(forward.lengthSq()>0){forward.normalize();const speed=(running?9:5)*dt;player.position.addScaledVector(forward,speed);player.rotation.y=Math.atan2(forward.x,forward.z);legs[0].rotation.x=Math.sin(elapsed*11)*(running?.8:.45);legs[1].rotation.x=-legs[0].rotation.x}else{legs.forEach(l=>l.rotation.x*=.8)}
+ vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-112,112);player.position.z=THREE.MathUtils.clamp(player.position.z,-102,102);
+ const target=new THREE.Vector3(player.position.x,player.position.y+2.2,player.position.z);const camOffset=new THREE.Vector3(0,7,11).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);const desired=target.clone().add(camOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+ nearBeacon=player.position.distanceTo(new THREE.Vector3(28,0,-24))<9;nearNpc=player.position.distanceTo(new THREE.Vector3(-17,0,-10))<5;
+ document.querySelector('#hint').textContent=nearBeacon?'BEACON IN RANGE · Tap SCAN':nearNpc?'CONTACT NEARBY · Tap SCAN to talk':'Explore Aster · Left control to move · RUN and JUMP on the right';
+ orb.scale.setScalar(1+Math.sin(elapsed*3)*.12);glow.intensity=18+Math.sin(elapsed*3)*5;
+ const daylight=.72+Math.sin(elapsed*.035)*.18;sun.intensity=daylight*2;renderer.render(scene,camera)}
+document.querySelector('#play').onclick=()=>{document.querySelector('#start').style.display='none';toast('WELCOME TO ASTER · Find the signal beacon')};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+animate();
 </script>
-</body>
-</html>
+</body></html>
